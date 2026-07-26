@@ -1,6 +1,7 @@
 import logging
 from redis_server import connect_redis, run_server, close_server, init_embedding_model, get_embedding_dim
 from qdrant_db import connect_qdrant
+from backfill import backfill_if_empty
 import utils
 from llm import setup_llm
 
@@ -42,6 +43,12 @@ if __name__ == "__main__":
     
     if config.REDIS_CHANNEL is None:
         raise Exception("REDIS_CHANNEL is None, Please Provide a REDIS_CHANNEL env Variable")
-    run_server(channel_name=config.REDIS_CHANNEL, backend_url=config.BACKEND_URL)
+
+    backend_url = (config.BACKEND_URL or "").rstrip("/")
+    if backend_url:
+        log.info(f"🔗 Backend URL for catalog/backfill: {backend_url}")
+        backfill_if_empty(backend_url)
+
+    run_server(channel_name=config.REDIS_CHANNEL, backend_url=backend_url)
     
     close_server()

@@ -69,6 +69,15 @@ def store_embedding(doc_id: str, text: str, vector: list[float], payload: dict |
         return False
 
 
+def get_points_count() -> int:
+    try:
+        result = QdrantDBClient.count(collection_name=QdrantCollection, exact=True)
+        return int(result.count)
+    except Exception as e:
+        log.warning(f"⚠️ Failed to count Qdrant points: {e}")
+        return 0
+
+
 def get_relevant_chunks(search_query: list[float], limit: int) -> list[dict]:
     response = QdrantDBClient.query_points(
         collection_name=QdrantCollection,

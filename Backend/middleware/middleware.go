@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"net/http"
+	"os"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -10,9 +12,13 @@ import (
 func CORSMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		origin := c.Request.Header.Get("Origin")
+		frontendURL := strings.TrimSpace(os.Getenv("FRONTEND_URL"))
 
-		// In dev, allow the frontend origin explicitly (e.g., http://localhost:8080)
-		if origin == "http://localhost:8080" {
+		// Allow any localhost or 127.0.0.1 origin (on any port) in development
+		allowedDev := origin != "" && (strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") || origin == "http://localhost" || origin == "http://127.0.0.1")
+		allowedFrontend := frontendURL != "" && origin == frontendURL
+
+		if allowedDev || allowedFrontend {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
 		}
 

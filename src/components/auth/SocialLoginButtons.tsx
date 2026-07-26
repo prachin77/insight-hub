@@ -38,7 +38,8 @@ const SocialLoginButtons = ({ type, loading, setLoading, onSuccess }: SocialLogi
   });
 
   const handleGitHub = () => {
-    toast.info("GitHub login requires backend configuration.");
+    // Full OAuth flow happens on backend; browser is redirected back to /oauth/callback.
+    window.location.href = `${API_BASE_URL}/auth/github/start?type=${encodeURIComponent(type)}`;
   };
 
   const label = type === "login" ? "Sign in" : "Sign up";

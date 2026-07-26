@@ -28,7 +28,14 @@ def load_config() -> Config:
     hf_token = os.getenv("HF_TOKEN", None)
     groq_api = os.getenv("GROQ_API", "")
     emb_model_name = os.getenv("EMBEDDING_MODEL_NAME", None)
-    backend_url = os.getenv("BACKEND_URL", "")
+    backend_url = os.getenv("BACKEND_URL", "").strip()
+    if not backend_url:
+        # Inside Docker Compose, Redis host is "redis"; backend service is "server".
+        redis_url = os.getenv("REDIS_URL", "")
+        if redis_url.startswith("redis:"):
+            backend_url = "http://server:6969"
+        else:
+            backend_url = "http://localhost:6969"
     
     return Config(
         REDIS_URL=redis_url, 

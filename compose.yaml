@@ -69,6 +69,7 @@ services:
     profiles: ["model_local"]
     environment:
       - AI_ASKMODE=local
+      - BACKEND_URL=http://server:6969
     volumes:
       - .env:/app/.env
       - fastembed-cache:/root/.cache/fastembed
@@ -79,6 +80,8 @@ services:
         condition: service_started 
       vllm:
         condition: service_healthy
+      server:
+        condition: service_started
 
   ai-ask-api:
     build:
@@ -86,6 +89,7 @@ services:
     profiles: ["model_api"]
     environment:
       - AI_ASKMODE=api
+      - BACKEND_URL=http://server:6969
     volumes:
       - .env:/app/.env
       - fastembed-cache:/root/.cache/fastembed
@@ -93,6 +97,8 @@ services:
       redis:
         condition: service_healthy
       qdrant:
+        condition: service_started
+      server:
         condition: service_started
 
   server:
